@@ -78,6 +78,10 @@ if [ "$SEED" = "1" ]; then
   echo "-- seed"
   php artisan db:seed --force
 fi
+# Symlink public/storage dari lokal bisa menunjuk path mesin lokal (mis. /app/...);
+# buat ulang yang benar di server agar file upload (logo, dll) terlayani.
+rm -f public/storage
+php artisan storage:link >/dev/null 2>&1 || true
 php artisan optimize:clear >/dev/null
 if [ "$CACHE" = "1" ]; then
   echo "-- optimize (cache)"
