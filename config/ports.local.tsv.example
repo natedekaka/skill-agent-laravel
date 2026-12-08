@@ -1,0 +1,6 @@
+# Registry aplikasi LOKAL (laptop). Kolom: app<TAB>web<TAB>mode<TAB>path
+# mode: sqlite (default) atau mysql. Port web lokal mulai 9341.
+# File ini dibuat install.sh dari ports.local.tsv.example (tidak ter-commit).
+#
+# app	web	mode	path
+# contoh	9341	sqlite	/home/user/Work/contoh

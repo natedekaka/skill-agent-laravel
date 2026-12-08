@@ -1,0 +1,96 @@
+# AGENTS.md — {{NAMA_APLIKASI}}
+
+> Salin ke root aplikasi sebagai `AGENTS.md`, isi semua `{{...}}`, lalu jangan
+> ubah tanpa alasan kuat. Dokumen ini adalah aturan main untuk agent berikutnya.
+
+## Tujuan
+
+{{DESKRIPSI_SINGKAT}}: aplikasi web Laravel untuk {{PENGGUNA}} yang
+menyelesaikan {{MASALAH}}. Seluruh UI **Bahasa Indonesia**.
+
+## Stack (jangan diubah tanpa kebutuhan nyata)
+
+- Laravel {{VERSI}} (monolith) + Blade + {{CSS/TAILWIND}}
+- Lokal: SQLite + podman PHP 8.4 + `php artisan serve`
+- Server (setelah stabil): {{MYSQL/MARIADB}} + {{php artisan serve / nginx + php-fpm}}
+- Tidak ada React/Vue terpisah, microservice, atau API publik kecuali diminta.
+
+## Lokasi & port (WAJIB)
+
+Lokal (pengembangan utama):
+
+- Project: `~/Work/{{APP}}`
+- Web: `http://127.0.0.1:{{WEB_PORT_LOKAL}}` (mulai 9341)
+- Database: SQLite `database/database.sqlite`
+- Registry: `~/Work/skill-agent-laravel/config/ports.local.tsv`
+
+Server (hanya setelah deploy):
+
+- Project: `/home/exam/{{APP}}`
+- Web: `http://debian6-1:{{WEB_PORT}}` (tailnet) — atau Funnel `{{URL_PUBLIK}}`
+- phpMyAdmin: `http://debian6-1:{{PMA_PORT}}`
+- Database: `127.0.0.1:{{DB_PORT}}` (loopback, jangan dipublikasikan)
+
+- Dilarang memakai port 80/443/8000/8080/8081/3306 atau port aplikasi lain.
+- Nama container/volume/database wajib unik: `{{APP}}-db`, `{{APP}}-db-data`.
+
+## Struktur penting
+
+```text
+app/Http/Controllers   Controller tipis, per domain
+app/Http/Requests      Validasi + pesan Indonesia
+app/Http/Middleware    Role, scope, share data
+app/Models             Eloquent + scope + relasi
+app/Policies           Otorisasi server-side
+app/Services           Logika bisnis, transaksi, audit
+database/migrations    Semua skema via migration
+resources/views        Blade + layout + komponen
+docs/                  KONTRAK.md, AUDIT-*.md, deployment
+tests/Feature          Alur, otorisasi, import/export
+```
+
+## Aturan coding
+
+1. Baca kode dan kontrak sebelum mengubah; ikuti konvensi yang ada.
+2. Skema DB hanya via migration baru; FK + index yang diperlukan; unique untuk
+   kunci bisnis.
+3. Eloquent + eager loading; hindari N+1; pagination untuk semua list.
+4. Validasi via FormRequest; otorisasi via Policy/Gate/middleware di server,
+   bukan hanya menyembunyikan menu.
+5. Jangan hard-code data sekolah/jadwal/daftar nilai di source; ambil dari DB.
+6. Jangan simpan password/secret plain text; jangan log secret.
+7. Jangan hapus histori; gunakan nonaktif/soft delete + audit.
+8. Controller tipis; logika kompleks di Service; hindari duplikasi.
+9. Error: analisis → root cause → perbaiki → tes → verifikasi.
+10. UI mobile-first, Bahasa Indonesia, minim klik.
+
+## Domain rules (isi dengan aturan kritis)
+
+- {{ATURAN_1}}
+- {{ATURAN_2}}
+- {{ATURAN_3}}
+- {{BATASAN_SCOPE}}
+
+## Perintah
+
+```bash
+ssh debian6
+cd /home/exam/{{APP}}
+php artisan test
+./vendor/bin/pint
+php artisan migrate --force
+systemctl --user restart {{APP}}-web
+journalctl --user -u {{APP}}-web -n 100 --no-pager
+```
+
+## Git
+
+- Commit granular, pesan ringkas.
+- JANGAN commit `.env`, secret, dump, `vendor/`, `node_modules/`.
+- Tanpa izin: NO push, force push, reset destruktif, hapus branch.
+
+## Definition of Done
+
+Lihat `~/Work/skill-agent-laravel/references/06-testing-dan-done.md` dan
+`docs/KONTRAK.md`. Aplikasi tidak selesai sebelum tes hijau, halaman utama 200,
+backup dibuat, dan dokumentasi diperbarui.

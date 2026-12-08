@@ -1,0 +1,29 @@
+FROM php:8.4-fpm-alpine
+
+RUN apk add --no-cache \
+        libzip-dev icu-dev libpng-dev oniguruma-dev libxml2-dev \
+        tzdata zip unzip curl git \
+    && docker-php-ext-install pdo_mysql zip intl gd bcmath opcache
+
+ENV TZ=Asia/Jakarta
+RUN cp /usr/share/zoneinfo/Asia/Jakarta /etc/localtime \
+    && echo "Asia/Jakarta" > /etc/timezone
+
+RUN { \
+      echo "opcache.enable=1"; \
+      echo "opcache.enable_cli=1"; \
+      echo "opcache.validate_timestamps=1"; \
+      echo "opcache.revalidate_freq=2"; \
+      echo "opcache.memory_consumption=192"; \
+    } > /usr/local/etc/php/conf.d/opcache-recommended.ini
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+# uid/gid 1000 agar bind mount writable dua arah
+RUN addgroup -g 1000 -S laravel && adduser -u 1000 -S laravel -G laravel
+USER laravel
+
+EXPOSE 9000
+CMD ["php-fpm"]

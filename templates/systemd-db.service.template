@@ -1,0 +1,15 @@
+[Unit]
+Description={{APP}} MySQL database (podman)
+Requires=podman.socket
+After=podman.socket network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/podman start {{APP}}-db
+ExecStop=/usr/bin/podman stop {{APP}}-db
+StandardOutput=journal
+
+[Install]
+WantedBy=default.target

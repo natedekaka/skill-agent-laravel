@@ -1,0 +1,84 @@
+# KONTRAK — {{NAMA_APLIKASI}}
+
+> Dokumen kontrak final. Fase berikutnya WAJIB membaca file ini dan TIDAK
+> mengulang prompt panjang. Jangan mengubah kontrak tanpa instruksi eksplisit.
+> Dibuat: {{TANGGAL}}. Versi: {{VERSI}}.
+
+## 1. Tujuan & rilis rujukan
+
+{{TUJUAN}}. Rilis/versi acuan: {{RILIS_RUJUKAN}}.
+
+## 2. Skala & data
+
+- {{JUMLAH_PENGGUNA}} pengguna, {{JUMLAH_DATA}} data utama.
+- Unit organisasi: {{SEKOLAH/UNIT}}.
+- Tahun/periode default: {{PERIODE}}.
+
+## 3. Peran & hak akses
+
+| Peran | Boleh | Tidak boleh |
+|---|---|---|
+| {{PERAN_1}} | {{HAK_1}} | {{LARANGAN_1}} |
+| {{PERAN_2}} | {{HAK_2}} | {{LARANGAN_2}} |
+| {{PERAN_3}} | {{HAK_3}} | {{LARANGAN_3}} |
+
+## 4. Istilah wajib
+
+- Gunakan: {{ISTILAH_WAJIB}}.
+- Dilarang: {{ISTILAH_TERLARANG}} (di UI, kode, kolom, migrasi, nama file).
+
+## 5. Alur bisnis
+
+1. {{ALUR_1}}
+2. {{ALUR_2}}
+3. {{ALUR_3}}
+4. {{ALUR_4}}
+
+## 6. Aturan data kritis
+
+- {{ATURAN_DATA_1}}
+- {{ATURAN_DATA_2}}
+- {{ATURAN_DATA_3}}
+
+## 7. Status & transisi
+
+| Status | Arti | Boleh pindah ke |
+|---|---|---|
+| {{STATUS_1}} | {{ARTI_1}} | {{TUJUAN_1}} |
+| {{STATUS_2}} | {{ARTI_2}} | {{TUJUAN_2}} |
+
+## 8. Jadwal & periode
+
+- {{ATURAN_JADWAL}}
+- Zona waktu: Asia/Jakarta.
+
+## 9. Akun & keamanan
+
+- Akun bawaan: {{AKUN_BAWAAN}}.
+- Reset password: {{KEBIJAKAN_RESET}}.
+- Audit: {{YANG_DIAUDIT}}.
+
+## 10. Field/data minimum
+
+- {{ENTITAS_1}}: {{FIELD_1}}
+- {{ENTITAS_2}}: {{FIELD_2}}
+
+## 11. Stack & lokasi
+
+- Laravel {{VERSI}} + {{PAKET_TAMBAHAN}}.
+- Lokal: SQLite, podman PHP 8.4, `http://127.0.0.1:{{WEB_PORT_LOKAL}}`,
+  kode di `~/Work/{{APP}}`.
+- Server (setelah stabil): MySQL 8, web port {{WEB_PORT}}, DB {{DB_PORT}},
+  PMA {{PMA_PORT}}, kode di `/home/exam/{{APP}}`.
+
+## 12. Di luar scope
+
+- {{DI_LUAR_SCOPE_1}}
+- {{DI_LUAR_SCOPE_2}}
+
+## Catatan fase
+
+- Fase 1: fondasi, kontrak, schema, model, seeder deterministik.
+- Fase 2: master data & admin.
+- Fase 3: fitur inti & peran penilai.
+- Fase 4: laporan, cetak, UAT, dokumentasi.

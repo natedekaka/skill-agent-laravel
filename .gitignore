@@ -1,0 +1,12 @@
+# Rahasia lokal (password sudo server, dll) — hanya *.example yang ter-commit
+secrets/*
+!secrets/*.example
+
+# Status mesin ini: konfigurasi server pribadi + registry port lokal/server.
+# File .example dengan header yang sama yang ter-commit; install.sh membuat salinannya.
+config/server.env
+config/ports.tsv
+config/ports.local.tsv
+
+*.log
+.DS_Store

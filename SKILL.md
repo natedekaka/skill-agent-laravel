@@ -1,0 +1,210 @@
+---
+name: laravel-webapp
+description: >
+  Panduan membuat, melanjutkan, menguji, dan men-deploy aplikasi web Laravel.
+  Pengembangan dilakukan di laptop (localhost, folder ~/Work) lebih dulu memakai
+  podman/PHP 8.4 + SQLite tanpa perlu memasang PHP native; server Debian
+  (SSH debian6, user exam, podman rootless, MySQL 8) dipakai untuk deploy setelah
+  aplikasi stabil. Gunakan untuk aplikasi/sekolah/sistem informasi baru, fitur
+  baru, bug, migrasi/model/controller/Blade, autentikasi dan role, import/export
+  Excel, cetak PDF, deploy, backup, atau alokasi port. Wajib dipakai untuk
+  pekerjaan Laravel yang menyentuh laptop ini, server debian6, dan referensi
+  sikoku6/pembiasaan.
+---
+
+# Skill: Laravel Web App (Lokal dulu, Server kemudian)
+
+Skill ini membuat pekerjaan "buat aplikasi web apa saja dengan Laravel" menjadi
+prosedur yang konsisten: **kontrak dulu → bangun & jalankan di laptop → uji →
+deploy ke server → operasikan**.
+
+- **Laptop (utama):** aplikasi di `~/Work/<app>`, PHP 8.4 + Composer via podman,
+  database SQLite, web `http://127.0.0.1:9341+`.
+- **Server (deploy, opsional):** server Debian contoh repo ini `debian6`
+  (user `exam`, podman rootless, MySQL 8) — diatur di `config/server.env`;
+  ganti dengan server Anda sendiri. Pola yang sudah terbukti: **sikoku6** dan
+  **pembiasaan**.
+
+Jangan mengarang stack baru kalau pola lama sudah cukup. Jangan menyentuh server
+sebelum aplikasi stabil di laptop.
+
+## Kapan skill ini dipakai
+
+- "Buatkan aplikasi ..." / "buat sistem informasi ..." / "bikin web untuk ..."
+- Menambah fitur, memperbaiki bug, atau merapikan aplikasi Laravel.
+- Butuh migrasi, model, controller, Blade, policy, role, Excel, PDF, cetak.
+- Butuh menjalankan aplikasi di laptop, deploy, backup, atau memilih port.
+
+## Aturan wajib (tidak bisa dinegosiasikan)
+
+1. **Kontrak dulu.** Sebelum coding, isi `prompts/BUAT-APLIKASI.md` (ROLE, GOAL,
+   CONTEXT, CONSTRAINTS, TOOLS, DONE WHEN), simpan sebagai `docs/KONTRAK.md`.
+   Fase berikutnya membaca kontrak itu, bukan mengulang prompt panjang.
+2. **Lokal dulu.** Bangun, jalankan, dan uji di laptop (`~/Work/<app>`). Server
+   hanya untuk deploy setelah aplikasi stabil. Jangan membuat aplikasi baru
+   langsung di server kecuali diminta eksplisit.
+3. **Referensi dulu, koding kemudian.** Baca `/home/exam/sikoku6` dan
+   `/var/www/pembiasaan` (lewat SSH) untuk pola auth, role, service, migrasi,
+   Blade, Excel, dan deploy. Tiru yang sudah terbukti.
+4. **Satu aplikasi = satu folder = satu port.** Jangan menumpang container,
+   database, atau service milik aplikasi lain.
+5. **Port:** lokal mulai `9341` (registry `config/ports.local.tsv`); server mulai
+   `9341` (registry `config/ports.tsv`). Dilarang 80, 443, 8000, 8080, 8081,
+   3306, dan port yang sudah tercatat.
+6. **Skema database hanya lewat migration.** Tidak ada perubahan manual di
+   SQLite/phpMyAdmin untuk hal yang seharusnya jadi migration.
+7. **Otorisasi di server, bukan hanya menyembunyikan menu.** Setiap akses data
+   per-ID wajib dicek role + kepemilikan (anti-IDOR), bukan hanya `@if` di Blade.
+8. **Rahasia tidak masuk git.** `.env`, password, dump database, kunci, dan
+   `secrets/` tidak boleh di-commit atau di-rsync ke tempat publik.
+9. **Uji sebelum bilang selesai.** Minimal `php artisan test` hijau dan halaman
+   utama/login bisa diakses (HTTP 200/302).
+10. **Tinggalkan jejak.** Update `docs/KONTRAK.md`/`README.md`, registry port,
+    dan daftar aplikasi di server setiap kali menambah aplikasi.
+
+## Alur kerja standar
+
+### 0. Cek konteks (1 menit)
+
+```bash
+podman --version; node -v
+cd ~/Work/skill-agent-laravel && ./bin/status.sh
+```
+
+Baca `references/00-lokal-laptop.md`. Server hanya dicek saat akan deploy:
+`ssh debian6 'hostname; php -v | head -1; podman ps --format "{{.Names}}\t{{.Ports}}"'`.
+
+### 1. Tulis kontrak aplikasi
+
+Salin `prompts/BUAT-APLIKASI.md`, isi enam bagian, minta agent mengulang
+pemahamannya. Untuk aplikasi baru, tiru `prompts/contoh-terisi-sias6.md`;
+untuk aplikasi yang menyerupai sikoku6, lihat `prompts/contoh-terisi-sikoku.md`.
+
+Keluaran: `docs/KONTRAK.md` (peran, data, alur, aturan, status, port, fase) dan
+daftar fase (Fase 1 fondasi, Fase 2 admin/master, Fase 3 fitur inti, Fase 4
+laporan/cetak/UAT).
+
+### 2. Pilih stack lokal
+
+| Kebutuhan | Pilihan |
+|---|---|
+| Default | Laravel 13 + SQLite + PHP 8.4 container, `php artisan serve` |
+| Butuh MySQL sejak awal | Uji di server lebih awal, atau buat container MySQL lokal (lihat `04-deploy`) |
+| Butuh build aset | Node native (mise) + `npm install && npm run build` |
+
+Jangan menambah Redis, queue, API, atau websocket kalau belum ada kebutuhan
+nyata. Kalau butuh, jelaskan di kontrak dan siapkan fallback.
+
+### 3. Scaffold di laptop
+
+```bash
+cd ~/Work/skill-agent-laravel
+./bin/new-app.sh --name nama-aplikasi
+```
+
+Script akan: membuat Laravel 13 di `~/Work/nama-aplikasi`, memakai container
+PHP/Composer bila PHP native tidak ada, menyiapkan SQLite, `.env` lokal,
+migrasi, akun admin awal, `docs/KONTRAK.md`, git init, dan menjalankan server di
+`http://127.0.0.1:<port>`. Tanpa script, ikuti langkah manual di
+`references/04-deploy-dan-operasi.md`.
+
+Perintah harian: `serve.sh`, `stop.sh`, `artisan.sh`, `composer.sh`,
+`status.sh`, `logs.sh`, `test.sh` (lihat `CHEATSHEET.md`).
+
+### 4. Bangun per fase (hemat token)
+
+Setelah fase pertama, jangan menempel ulang kontrak. Gunakan
+`prompts/PER-FASE.md`: agent hanya membaca `docs/STATUS.md` + file terkait.
+Aturan lengkap: `references/09-hemat-token.md`.
+
+- Mulai dari **fondasi**: migration, model, seeder, role, layout, auth.
+- Lanjut **master data**, lalu **fitur inti**, lalu **laporan/cetak**.
+- Controller tipis; logika di `app/Services`; validasi di FormRequest;
+  otorisasi di Policy/Gate/middleware.
+- Ikuti `references/03-arsitektur-dan-konvensi.md` dan `references/08-ui-ux.md`.
+- Setiap fase: `./bin/artisan.sh <app> migrate`, `./bin/test.sh <app>`,
+  perbaiki, lalu **perbarui `docs/STATUS.md`** (maks 40 baris, timpa).
+  Jangan menumpuk 10 fitur lalu menguji sekali.
+
+### 5. Uji di laptop
+
+```bash
+cd ~/Work/skill-agent-laravel
+./bin/test.sh nama-aplikasi          # route:list + artisan test + pint
+```
+
+Checklist lengkap: `references/06-testing-dan-done.md`.
+
+### 6. Deploy ke server (setelah stabil)
+
+```bash
+# 1) buat wadah aplikasi di server (MySQL + systemd + port)
+./bin/new-app.sh --server --name nama-aplikasi
+
+# 2) kirim kode lokal, migrasi, restart, health check
+./bin/deploy.sh nama-aplikasi
+```
+
+`deploy.sh` tidak mengirim `.env` (kredensial server tetap MySQL). Migrasi
+dijalankan di server. Uji ulang di server karena SQLite lokal ≠ MySQL produksi.
+Rincian: `references/04-deploy-dan-operasi.md`.
+
+### 7. Operasikan
+
+```bash
+./bin/status.sh              # aplikasi lokal
+./bin/status.sh --server     # aplikasi di server
+./bin/logs.sh nama-app       # log server dev lokal
+./bin/logs.sh nama-app --server
+./bin/backup-db.sh nama-app  # backup MySQL server (setelah deploy)
+```
+
+## Peta file
+
+| File | Isi |
+|---|---|
+| `prompts/BUAT-APLIKASI.md` | Template prompt wajib: ROLE, GOAL, CONTEXT, CONSTRAINTS, TOOLS, DONE WHEN |
+| `prompts/PER-FASE.md` | Prompt pendek per fase (hemat token) + versi satu baris |
+| `prompts/LANJUT-FASE.md` | Prompt melanjutkan aplikasi yang sudah punya kontrak |
+| `prompts/AUDIT-DAN-PERBAIKAN.md` | Prompt audit aplikasi lama lalu perbaiki |
+| `prompts/contoh-terisi-sias6.md` | Contoh prompt terisi untuk aplikasi BARU (SIAS6) |
+| `prompts/contoh-terisi-sikoku.md` | Contoh prompt terisi lengkap (aplikasi yang sudah ada di server) |
+| `prompts/sias6/` | Prompt per fase SIAS6 siap tempel (fase 1–5), lihat README-nya |
+| `references/00-lokal-laptop.md` | Lingkungan laptop, stack lokal, perintah, batasan SQLite |
+| `references/01-server-debian6.md` | Inventaris server, versi, port, aturan |
+| `references/02-referensi-aplikasi.md` | Sikoku6, pembiasaan, aplikasi lain; apa yang bisa ditiru |
+| `references/03-arsitektur-dan-konvensi.md` | Pola kode, controller/service/policy, migrasi, Excel |
+| `references/04-deploy-dan-operasi.md` | Lokal, scaffold, podman, systemd, deploy, funnel, backup |
+| `references/05-keamanan.md` | Checklist keamanan dan anti-IDOR |
+| `references/06-testing-dan-done.md` | Strategi tes dan definisi selesai |
+| `references/07-troubleshooting.md` | Gejala → penyebab → perbaikan (lokal & server) |
+| `references/08-ui-ux.md` | Bahasa Indonesia, mobile-first, cetak, komponen |
+| `references/09-hemat-token.md` | Cara bekerja per fase tanpa menempel ulang kontrak |
+| `templates/` | AGENTS.md, KONTRAK.md, .env lokal/server, systemd, nginx, Dockerfile, compose |
+| `bin/` | new-app, serve, stop, artisan, composer, deploy, status, logs, test, backup, ports, sync |
+| `config/ports.local.tsv` | Registry port aplikasi lokal |
+| `config/ports.tsv` | Registry port aplikasi server |
+| `config/server.env.example` | Konfigurasi koneksi server |
+
+## Perintah cepat
+
+```bash
+./install.sh                          # pasang skill + symlink + cek koneksi
+./bin/new-app.sh --name absensi2      # buat aplikasi LOKAL + jalankan
+./bin/serve.sh absensi2               # jalankan lagi
+./bin/stop.sh absensi2                # hentikan
+./bin/status.sh                       # status aplikasi lokal
+./bin/test.sh absensi2                # route + test + pint
+./bin/artisan.sh absensi2 migrate     # artisan di container
+./bin/new-app.sh --server --name absensi2   # wadah di server
+./bin/deploy.sh absensi2              # sinkron lokal -> server
+./bin/backup-db.sh absensi2           # backup MySQL server
+```
+
+## Selesai berarti
+
+Semua poin di `references/06-testing-dan-done.md` terpenuhi: aplikasi bisa
+diakses di laptop, login & role bekerja, data tidak bisa diakses lintas peran,
+migrasi dan seeder deterministik, tes hijau, dokumentasi dan port tercatat,
+deploy ke server diuji (bila diminta), backup dibuat/diuji, dan tidak ada
+rahasia di git.

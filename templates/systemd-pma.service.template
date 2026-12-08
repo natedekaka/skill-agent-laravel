@@ -1,0 +1,15 @@
+[Unit]
+Description={{APP}} phpMyAdmin (podman)
+Requires=podman.socket {{APP}}-db.service
+After=podman.socket {{APP}}-db.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/podman start {{APP}}-pma
+ExecStop=/usr/bin/podman stop {{APP}}-pma
+StandardOutput=journal
+
+[Install]
+WantedBy=default.target

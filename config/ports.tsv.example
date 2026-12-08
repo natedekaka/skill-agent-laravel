@@ -1,0 +1,9 @@
+# Registry port SERVER. Satu baris = satu aplikasi.
+# Kolom: app<TAB>web<TAB>pma<TAB>db<TAB>profil<TAB>path
+# File ini dibuat install.sh dari ports.tsv.example. Jangan commit isinya
+# bila berisi inventaris server pribadi (sudah masuk .gitignore).
+#
+# app	web	pma	db	profil	path
+# contoh	9341	9342	9343	lite	/home/user/contoh
+#
+# Port yang jangan dipakai: 22, 80, 443, 8000, 8080, 8081, 3306.
