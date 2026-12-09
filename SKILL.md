@@ -7,9 +7,11 @@ description: >
   (SSH debian6, user exam, podman rootless, MySQL 8) dipakai untuk deploy setelah
   aplikasi stabil. Gunakan untuk aplikasi/sekolah/sistem informasi baru, fitur
   baru, bug, migrasi/model/controller/Blade, autentikasi dan role, import/export
-  Excel, cetak PDF, deploy, backup, atau alokasi port. Wajib dipakai untuk
+  Excel, cetak PDF, deploy, backup, atau alokasi port. Termasuk fitur lanjutan
+  pasca-rilis: tema warna, sidebar/drawer, grafik laporan, upload logo, dan
+  aksi massal sekali klik. Wajib dipakai untuk
   pekerjaan Laravel yang menyentuh laptop ini, server debian6, dan referensi
-  sikoku6/pembiasaan.
+  sikoku6/pembiasaan/sias6.
 ---
 
 # Skill: Laravel Web App (Lokal dulu, Server kemudian)
@@ -22,8 +24,8 @@ deploy ke server → operasikan**.
   database SQLite, web `http://127.0.0.1:9341+`.
 - **Server (deploy, opsional):** server Debian contoh repo ini `debian6`
   (user `exam`, podman rootless, MySQL 8) — diatur di `config/server.env`;
-  ganti dengan server Anda sendiri. Pola yang sudah terbukti: **sikoku6** dan
-  **pembiasaan**.
+  ganti dengan server Anda sendiri. Pola yang sudah terbukti: **sikoku6**,
+  **pembiasaan**, dan **sias6** (Laravel 13 + Blade end-to-end).
 
 Jangan mengarang stack baru kalau pola lama sudah cukup. Jangan menyentuh server
 sebelum aplikasi stabil di laptop.
@@ -34,6 +36,8 @@ sebelum aplikasi stabil di laptop.
 - Menambah fitur, memperbaiki bug, atau merapikan aplikasi Laravel.
 - Butuh migrasi, model, controller, Blade, policy, role, Excel, PDF, cetak.
 - Butuh menjalankan aplikasi di laptop, deploy, backup, atau memilih port.
+- Menambah tema warna, sidebar/drawer, ikon, logo, grafik laporan, rekap
+  per entitas, atau aksi massal sekali klik (prompt: `prompts/PER-FITUR.md`).
 
 ## Aturan wajib (tidak bisa dinegosiasikan)
 
@@ -43,8 +47,9 @@ sebelum aplikasi stabil di laptop.
 2. **Lokal dulu.** Bangun, jalankan, dan uji di laptop (`~/Work/<app>`). Server
    hanya untuk deploy setelah aplikasi stabil. Jangan membuat aplikasi baru
    langsung di server kecuali diminta eksplisit.
-3. **Referensi dulu, koding kemudian.** Baca `/home/exam/sikoku6` dan
-   `/var/www/pembiasaan` (lewat SSH) untuk pola auth, role, service, migrasi,
+3. **Referensi dulu, koding kemudian.** Baca `/home/exam/sikoku6`,
+   `/var/www/pembiasaan` (lewat SSH), dan repo publik **SIAS6**
+   (`github.com/natedekaka/sias6`) untuk pola auth, role, service, migrasi,
    Blade, Excel, dan deploy. Tiru yang sudah terbukti.
 4. **Satu aplikasi = satu folder = satu port.** Jangan menumpang container,
    database, atau service milik aplikasi lain.
@@ -165,6 +170,7 @@ Rincian: `references/04-deploy-dan-operasi.md`.
 |---|---|
 | `prompts/BUAT-APLIKASI.md` | Template prompt wajib: ROLE, GOAL, CONTEXT, CONSTRAINTS, TOOLS, DONE WHEN |
 | `prompts/PER-FASE.md` | Prompt pendek per fase (hemat token) + versi satu baris |
+| `prompts/PER-FITUR.md` | Prompt pola berulang pasca-Fase 4: tema, tombol massal, rekap rentang, grafik, logo |
 | `prompts/LANJUT-FASE.md` | Prompt melanjutkan aplikasi yang sudah punya kontrak |
 | `prompts/AUDIT-DAN-PERBAIKAN.md` | Prompt audit aplikasi lama lalu perbaiki |
 | `prompts/contoh-terisi-sias6.md` | Contoh prompt terisi untuk aplikasi BARU (SIAS6) |
@@ -172,15 +178,16 @@ Rincian: `references/04-deploy-dan-operasi.md`.
 | `prompts/sias6/` | Prompt per fase SIAS6 siap tempel (fase 1–5), lihat README-nya |
 | `references/00-lokal-laptop.md` | Lingkungan laptop, stack lokal, perintah, batasan SQLite |
 | `references/01-server-debian6.md` | Inventaris server, versi, port, aturan |
-| `references/02-referensi-aplikasi.md` | Sikoku6, pembiasaan, aplikasi lain; apa yang bisa ditiru |
+| `references/02-referensi-aplikasi.md` | Sikoku6, pembiasaan, SIAS6; apa yang bisa ditiru |
 | `references/03-arsitektur-dan-konvensi.md` | Pola kode, controller/service/policy, migrasi, Excel |
-| `references/04-deploy-dan-operasi.md` | Lokal, scaffold, podman, systemd, deploy, funnel, backup |
+| `references/04-deploy-dan-operasi.md` | Lokal, scaffold, podman, systemd, deploy, sinkron DB, funnel, backup |
 | `references/05-keamanan.md` | Checklist keamanan dan anti-IDOR |
-| `references/06-testing-dan-done.md` | Strategi tes dan definisi selesai |
-| `references/07-troubleshooting.md` | Gejala → penyebab → perbaikan (lokal & server) |
-| `references/08-ui-ux.md` | Bahasa Indonesia, mobile-first, cetak, komponen |
+| `references/06-testing-dan-done.md` | Strategi tes, tes server, dan definisi selesai |
+| `references/07-troubleshooting.md` | Gejala → penyebab → perbaikan (lokal & server, termasuk jebakan MySQL/logo/symlink) |
+| `references/08-ui-ux.md` | Bahasa Indonesia, mobile-first, tema, sidebar/drawer, ikon, grafik, logo, aksi massal, cetak, komponen |
 | `references/09-hemat-token.md` | Cara bekerja per fase tanpa menempel ulang kontrak |
 | `templates/` | AGENTS.md, KONTRAK.md, .env lokal/server, systemd, nginx, Dockerfile, compose |
+| `templates/blade/` | Snippet siap salin: icon, theme-menu, brand, sidebar (+README prasyarat) |
 | `bin/` | new-app, serve, stop, artisan, composer, deploy, status, logs, test, backup, ports, sync |
 | `config/ports.local.tsv` | Registry port aplikasi lokal |
 | `config/ports.tsv` | Registry port aplikasi server |
@@ -206,5 +213,6 @@ Rincian: `references/04-deploy-dan-operasi.md`.
 Semua poin di `references/06-testing-dan-done.md` terpenuhi: aplikasi bisa
 diakses di laptop, login & role bekerja, data tidak bisa diakses lintas peran,
 migrasi dan seeder deterministik, tes hijau, dokumentasi dan port tercatat,
+perubahan tampilan terverifikasi screenshot desktop + HP,
 deploy ke server diuji (bila diminta), backup dibuat/diuji, dan tidak ada
 rahasia di git.

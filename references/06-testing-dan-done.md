@@ -51,6 +51,10 @@ container `php:8.4-cli` bila tidak ada PHP native.
 | Laporan | perhitungan benar untuk data batas (kosong, 1, banyak) |
 | Status/lock | transisi status, lock kedaluwarsa, admin release |
 | Cetak | halaman cetak 200 dan memuat data yang benar |
+| Aksi massal | hanya mengisi yang kosong, idempoten saat diulang, peran/tanggal tidak berhak ditolak |
+| Rekap rentang | total per status untuk rentang bebas benar di batas (kosong, tepi, terbalik ditolak) |
+| Grafik laporan | agregat cocok dengan tabel sumber; peran terbatas hanya menghitung rombelnya |
+| Upload logo/file | file tersimpan, transparansi terjaga (alpha sudut), hapus/ganti bekerja |
 
 ## Contoh Feature test
 
@@ -160,6 +164,18 @@ curl -sS -o /dev/null -w 'root  %{http_code}\n' $BASE/
 # 4. buka halaman cetak/laporan
 # 5. logout, login akun lain
 ```
+
+Tambahan bila UI/deploy berubah (pelajaran SIAS6):
+
+- Tes di server (`test.sh --server`) wajib setelah deploy; pastikan driver
+  `pdo_sqlite` ada di PHP server, lalu **cek jumlah data produksi tidak
+  berubah** sesudah tes (tes memakai SQLite in-memory, bukan MySQL produksi).
+- Setelah tes server hijau, rapikan produksi dengan `--no-dev`, restart
+  service, dan ulangi smoke login — jangan menyatakan selesai dari tes saja.
+- Perubahan tampilan: screenshot desktop + HP termasuk drawer/menu mobile,
+  dan pastikan tidak ada overflow horizontal di 360px.
+- Perubahan upload file: unggah satu file uji di server dan pastikan URL
+  storage-nya membalas 200 (symlink `public/storage` benar).
 
 ## Yang bukan alasan untuk selesai
 

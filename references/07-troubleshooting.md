@@ -194,6 +194,46 @@ php artisan optimize:clear
 
 Pastikan namespace dan nama file sesuai PSR-4.
 
+### Logo transparan menjadi hitam setelah diunggah
+
+Gejala: di lokal transparan bagus, di server logo punya latar hitam pekat
+(atau sebaliknya setelah kode potong-padding aktif).
+
+Penyebab khas: gambar dipotong lalu disimpan ulang dengan GD tanpa
+`imagesavealpha()`. Piksel transparan ikut tertulis sebagai RGB hitam
+opaque. Perbaikan: sebelum `imagepng()`/`imagewebp()` panggil
+`imagealphablending($img, false); imagesavealpha($img, true);`.
+Verifikasi: piksel sudut file tersimpan harus alpha tinggi (≥100 dari
+skala GD 0–127), dan screenshot halaman yang memuat logo harus menyatu
+dengan latarnya. Unggah ulang file aslinya setelah perbaikan — file yang
+sudah hitam tidak bisa dikembalikan transparansinya.
+
+### File upload balas 404 setelah deploy, file-nya ada di disk
+
+Penyebab khas: symlink `public/storage` ikut `rsync` dari laptop. Bila
+symlink lokal dibuat di dalam container, target absolutnya menunjuk path
+container (mis. `/app/storage/app/public`) yang tidak ada di server.
+
+```bash
+# di server
+cd <app>
+rm -f public/storage
+php artisan storage:link
+ls -l public/storage          # harus menunjuk <app>/storage/app/public
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<web>/storage/<file>
+```
+
+`deploy.sh` skill sudah membuat ulang symlink ini otomatis tiap deploy —
+bila memakai deploy manual, langkah ini wajib.
+
+### Route statis tertangkap parameter model (`{rombel}` menelan `semua-hadir`)
+
+Gejala: endpoint massal seperti `POST /absensi/semua-hadir` membalas 404
+model not found. Route per-model yang didaftarkan lebih dulu menangkap
+segmen statis sebagai id. Daftarkan route statis **sebelum** route
+berparameter, dan sertakan tes fitur yang benar-benar memanggil endpoint
+statis itu (bukan hanya `route:list`).
+
 ## Database
 
 ### `SQLSTATE[HY000] [2002] Connection refused`
@@ -240,6 +280,24 @@ backfill, baru constraint). Backup dulu:
 Cek `phpunit.xml` benar-benar terbaca (jalankan `php artisan test -v`), dan
 tidak ada `.env.testing` yang menimpa `DB_CONNECTION`. Hapus cache config:
 `php artisan config:clear`.
+
+Kasus nyata yang lolos di SQLite lokal tetapi gagal di MySQL server
+(SIAS6) — selalu uji ulang di server sebelum menyatakan selesai:
+
+- Query pivot yang menyebut kolom yang **tidak ada di tabel pivot**
+  (mis. `wherePivot('academic_year_id', …)` padahal pivot hanya punya
+  `rombel_id`/`student_id`): lokal tidak pernah mengeksekusi jalur itu
+  (re-import/pindah rombel tidak dites), MySQL langsung `Column not found`
+  dan seluruh transaksi import rollback. Pelajaran: tes jalur
+  **re-import/pindah** secara eksplisit, dan lepas pivot berdasarkan daftar
+  id model tujuan, bukan kolom pivot khayalan.
+- Grouping tanggal (`DATE(date)`) dan agregat `COUNT` umumnya portabel,
+  tetapi boolean, collation string, dan urutan hasil tanpa `ORDER BY`
+  bisa berbeda. Tetapkan urutan eksplisit pada query laporan.
+- “could not find driver” saat `test.sh --server`: PHP native server
+  belum memasang `pdo_sqlite` (paket `php8.4-sqlite3` di Debian). Pasang
+  lewat mekanisme sudo skill yang ada, jangan mengubah `phpunit.xml`
+  menjadi MySQL produksi.
 
 ## Port & container
 

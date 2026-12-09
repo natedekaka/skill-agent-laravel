@@ -158,6 +158,23 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<web>/
 Uji login, peran, IDOR, import/export, cetak. Perbedaan SQLite vs MySQL paling
 sering muncul di migrasi, collation, dan query agregat.
 
+Urutan uji server yang terbukti (SIAS6):
+
+1. `test.sh --server` jalan dengan `phpunit.xml` SQLite in-memory di server —
+   pastikan driver `pdo_sqlite` ada di PHP server (paket `php8.4-sqlite3`
+   pada Debian; tanpa itu semua tes gagal “could not find driver”).
+   Tes ini **tidak** menyentuh database produksi MySQL, tetapi setelahnya
+   verifikasi jumlah data produksi (user/siswa/rombel) tidak berubah.
+2. Smoke HTTP lokal-server dan dari laptop: login tiap peran, buka menu
+   utama baru (mis. halaman Pengguna/Profil/Laporan), pastikan 200 dan
+   tidak ada error baru di `storage/logs/laravel.log`.
+3. Baru rapikan produksi: `composer install --no-dev --optimize-autoloader`
+   di server, `optimize:clear`, restart `<app>-web`, ulangi smoke login.
+   Jangan `--no-dev` sebelum tes server selesai, karena phpunit/pint ikut
+   terhapus.
+4. Bila UI berubah, screenshot desktop + HP (dan keadaan drawer/menu mobile
+   bila ada) sebelum menyatakan selesai.
+
 ## Alokasi port server
 
 Blok 3 port berurutan dari 9341:
@@ -336,6 +353,14 @@ php artisan tinker --execute="\App\Models\User::updateOrCreate(
 );"
 ```
 
+> Symlink `public/storage` bisa tertimpa rsync dari laptop: symlink lokal
+> yang dibuat di dalam container menunjuk path container (mis. `/app/...`)
+> yang tidak ada di server, sehingga file upload (logo dll.) balas 404
+> padahal file-nya ada. `deploy.sh` skill sekarang membuat ulang symlink
+> itu di server tiap deploy; pada setup manual verifikasi dengan
+> `ls -l public/storage` dan `curl` satu file di `storage/app/public/…`
+> sampai balas 200.
+
 ### 6. Health check
 
 ```bash
@@ -414,6 +439,32 @@ php artisan optimize:clear
 systemctl --user restart <app>-web
 curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<web>/
 ```
+
+## Sinkron database lokal → server (kebijakan)
+
+Deploy kode **tidak** ikut menyinkronkan isi database, dan itu disengaja.
+Bila data master yang diubah di lokal harus sama di server, lakukan sebagai
+pekerjaan sadar-terpisah (jangan diam-diam saat deploy biasa):
+
+1. **Backup MySQL server dulu** (`backup-db.sh`) — sinkron adalah mirror
+   satu arah lokal → server dan akan menimpa data server.
+2. Salin hanya tabel data yang dimaksud (master: tahun ajaran, semester,
+   rombel, siswa, pivot, hari libur, profil sekolah, dan bila memang
+   diminta absensi). **Kecualikan selalu** `users` (password server adalah
+   password server — akun lokal dummy tidak boleh menimpanya),
+   `rombel_user` milik user demo, `sessions`, `cache`, `jobs`,
+   `password_reset_tokens`. Kolom yang menunjuk user lokal (mis.
+   `homeroom_teacher_id`) dikosongkan/dipetakan ulang, jangan disalin mentah.
+3. Konversi SQLite → MySQL bukan dump teks: buat SQL INSERT per tabel dari
+   data lokal (atau jalankan ulang import resmi di server — lebih aman,
+   lihat pola roster command di `02`), impor dalam transaksi, lalu verifikasi
+   jumlah baris per tabel di kedua sisi.
+4. Peringatan yang harus disampaikan ke pemilik: absensi yang sudah terlanjur
+   diisi langsung di server akan tertimpa mirror lokal; backup langkah 1
+   adalah jalan kembali.
+5. File upload (logo dll.) tersimpan di `storage/app/public` mesin
+   masing-masing dan tidak ikut git — setelah update, unggah kembali file
+   yang sama lewat UI di server.
 
 ## Rollback
 

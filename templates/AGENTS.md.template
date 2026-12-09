@@ -86,6 +86,10 @@ journalctl --user -u {{APP}}-web -n 100 --no-pager
 ## Git
 
 - Commit granular, pesan ringkas.
+- Bila pemilik proyek mengaktifkan auto-push (hook `post-commit` + aturan di
+  AGENTS proyek), setiap perubahan yang selesai diuji wajib commit **dan**
+  push ke origin — jangan biarkan commit tertinggal lokal. Tanpa itu,
+  berlaku aturan izin di bawah.
 - JANGAN commit `.env`, secret, dump, `vendor/`, `node_modules/`.
 - Tanpa izin: NO push, force push, reset destruktif, hapus branch.
 

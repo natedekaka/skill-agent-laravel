@@ -13,6 +13,7 @@ jangan salin domain atau datanya. Aplikasi baru tetap dibuat di laptop.
 |---|---|---|---|---|
 | **sikoku6** | Laravel 11, PHP 8.4, MySQL 8, PhpSpreadsheet | `/home/exam/sikoku6` | 9335 / 9337 / 9336 | Multi-role + peran aktif, audit, scope anti-IDOR, service, Excel template+import, cetak rapor, lock heartbeat, pagination Indonesia |
 | **pembiasaan** | Laravel 13, PHP 8.4-fpm, MariaDB, nginx, compose | `/var/www/pembiasaan` | 9320 / 9321 / internal | AGENTS.md proyek, Dockerfile+compose+nginx, service (`ScheduleResolver`, `RecapService`), policy, laporan DRAFT→LOCKED |
+| **sias6** | Laravel 13, Blade, SQLite lokal → MySQL 8 server (profil lite) | repo publik `github.com/natedekaka/sias6`; server `/home/exam/sias6` | 9341 / 9342 / 9343 | contoh aplikasi baru end-to-end jalur utama skill ini: 4 peran + policy per rombel, import roster resmi idempoten, tombol sakti isi-yang-kosong, rekap siswa rentang, grafik SVG, tema+sidebar, profil sekolah+logo, manajemen pengguna |
 | exam6 | Laravel + MySQL + Redis | `/home/exam/exam6` | 8080 / 8081 / 3313 | aplikasi ujian, container app+pma+db+redis |
 | ulangan_tuntas | Laravel + MySQL + Redis | `/home/exam/ulangan_tuntas` | 9327 / 9328 / 3314 | bank soal/ujian |
 | ulangan_lms | Laravel + MySQL + Redis | `/home/exam/ulangan_lms` | 9329 / 9330 / 3315 | LMS |
@@ -22,7 +23,10 @@ jangan salin domain atau datanya. Aplikasi baru tetap dibuat di laptop.
 | pelengkap-rapor | PHP + MariaDB | `/home/exam/Pelengkap-Rapor` | 9092 / 9093 | pelengkap rapor |
 
 Referensi terbaik untuk aplikasi baru: **sikoku6** (struktur kode) +
-**pembiasaan** (dokumen proyek & deploy container).
+**pembiasaan** (dokumen proyek & deploy container). Untuk aplikasi baru yang
+mengikuti jalur utama skill ini (Laravel 13 + Blade, lokal SQLite → server
+lite MySQL), contoh paling dekat adalah **SIAS6** — pelajari pola di bawah,
+jangan salin domain absensinya mentah-mentah.
 
 ## Cara menambang referensi (10 menit)
 
@@ -114,6 +118,88 @@ done. Agent berikutnya langsung patuh. Template: `templates/AGENTS.md.template`.
 Jadwal laporan, status DRAFT→SUBMITTED→LOCKED, koreksi dengan approval, dan
 pembatasan PJ/Wali ditulis sebagai aturan yang harus diuji, bukan diserahkan ke
 improvisasi agent.
+
+## Pelajaran kunci dari SIAS6
+
+SIAS6 dibangun mengikuti skill ini dari Fase 0 sampai deploy (41 commit).
+Pola berikut terbukti jalan di laptop + server dan layak ditiru generiknya —
+code contohnya ada di repo publik SIAS6 pada path yang disebut.
+
+### 1. Profil lite end-to-end adalah jalur default yang terbukti
+
+Lokal Podman + SQLite (`php artisan serve` container) → server Debian PHP
+native + MySQL 8 container + systemd user. Tidak perlu Docker compose untuk
+aplikasi CRUD/laporan biasa. Deploy memakai `deploy.sh` skill (rsync tanpa
+`.env`/`vendor`/database lokal), lalu diuji ulang di server. Lihat
+`references/04-deploy-dan-operasi.md`.
+
+### 2. Aturan domain ditulis sebagai Policy, bukan sekadar UI
+
+Contoh: guru piket hanya rombel assigned, boleh mengisi kapan saja untuk
+hari ini s.d. 7 hari ke belakang, akhir pekan/libur ditolak; admin bebas;
+wali/kepala read-only (`app/Policies/RombelPolicy.php`). Setiap endpoint
+tulis tetap memanggil `Gate::authorize` yang sama — tombol yang disembunyikan
+di Blade bukan pengaman.
+
+### 3. Aksi massal “isi yang kosong saja” (tombol sakti)
+
+Untuk input berulang satu kelas: satu klik menandai semua yang **belum
+terabsen** sebagai status default, data yang sudah berstatus pengecualian
+tidak disentuh, klik kedua idempoten. Pola sama diperluas global: loop
+rombel yang lolos `Gate::record` pada tanggal itu + tahun ajaran aktif,
+dalam satu transaksi, plus dialog konfirmasi berlabel jumlah. Contoh:
+`AttendanceController::presentAll()` & `presentAllRombels()`. Route statis
+massal **harus didaftarkan sebelum** route `{rombel}` agar tidak tertangkap
+model binding. Detail UX di `references/08-ui-ux.md`.
+
+### 4. Import roster resmi lewat Artisan command
+
+Daftar resmi multi-sheet per kelas (judul + blok “Kelas: …” + baris siswa)
+diimpor dengan command khusus (`app/Console/Commands/ImportRosterCommand.php`
+di SIAS6): `--dry-run`, normalisasi kode (tanda kutip bocor), baris tanpa
+kunci unik atau duplikat diberi kunci sementara berawalan `TMP-` untuk
+dikoreksi manual, re-import idempoten, dan melepaskan rombel lama
+berdasarkan daftar **id rombel** tahun itu — bukan kolom pivot yang tidak ada
+(lihat jebakan MySQL di `07`). Perintah ini bukan pengganti import Excel
+self-service per rombel (`StudentImportService`); keduanya sengaja dipisah.
+
+### 5. Halaman rekap per entitas dengan rentang bebas
+
+Untuk “cek satu siswa dalam kurun waktu tertentu”, buat halaman khusus
+(`StudentRecapController` di SIAS6): pencarian dibatasi query siswa yang
+berhak dilihat peran (query yang sama dipakai untuk otorisasi detail — di
+luar itu 403), rentang mulai–selesai tervalidasi (tidak terbalik, maks
+1 tahun), ringkasan per status + persentase, dan rincian per tanggal
+berikut catatan. Pola yang sama berlaku untuk entitas lain (guru, kelas).
+
+### 6. Profil sekolah & logo sebagai pengaturan singleton
+
+Satu baris `school_profiles` (nama, aplikasi, alamat, kontak, kepala
+sekolah, NIP, `logo_path`) yang diedit admin dan dipakai login, topbar, dan
+kop PDF. Upload logo: validasi image maks 2MB, potong padding transparan
+saat unggah, dan **wajib `imagesavealpha()` sebelum `imagepng()`** — tanpa
+itu transparan berubah hitam (detail di `07`). Hapus logo = kosongkan path,
+bukan menghapus baris profil.
+
+### 7. Manajemen pengguna oleh admin, profil mandiri oleh semua peran
+
+Satu halaman Pengguna untuk semua peran yang ada di aplikasi (bukan hanya
+guru): buat/edit/reset password/nonaktifkan, penugasan terintegrasi di form
+yang sama dengan checkbox “pilih semua” untuk penugasan massal. Pengaman:
+tidak bisa menonaktifkan/menghapus diri sendiri atau admin aktif terakhir;
+hapus permanen hanya bila belum ada penugasan dan belum pernah mencatat
+data (selain itu nonaktifkan). Semua pengguna punya halaman Profil Saya
+(ganti nama/email dengan password lama, ganti password sendiri) — ini jalur
+resmi mengganti password awal hasil generate server tanpa `tinker`.
+
+### 8. UI modern tanpa framework baru
+
+Fondasi SIAS6 bertumbuh tanpa mengganti stack: token CSS + 5 tema
+(`localStorage`, default ikuti sistem), sidebar desktop + drawer HP
+berkelompok per peran, ikon SVG partial, login dua kolom, dan grafik
+laporan SVG dari server (komposisi status + tren harian) dengan tabel tetap
+menjadi sumber angka. Rinciannya di `references/08-ui-ux.md`; snippetnya di
+`templates/blade/`.
 
 ## Yang **tidak** boleh ditiru
 

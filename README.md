@@ -238,10 +238,11 @@ README.md                panduan ini
 CHEATSHEET.md            perintah ringkas
 install.sh               pasang skill di mesin baru
 LICENSE                  MIT
-prompts/                 template prompt: BUAT-APLIKASI, PER-FASE, LANJUT-FASE, AUDIT-DAN-PERBAIKAN, contoh terisi
-references/              00 lokal · 01 server (contoh) · 02 referensi aplikasi · 03 arsitektur ·
-                         04 deploy & operasi · 05 keamanan · 06 testing · 07 troubleshooting · 08 UI/UX · 09 hemat token
+prompts/                 template prompt: BUAT-APLIKASI, PER-FASE, PER-FITUR, LANJUT-FASE, AUDIT-DAN-PERBAIKAN, contoh terisi
+references/              00 lokal · 01 server (contoh) · 02 referensi aplikasi (termasuk SIAS6) · 03 arsitektur ·
+                         04 deploy & operasi · 05 keamanan · 06 testing · 07 troubleshooting · 08 UI/UX (tema/sidebar/grafik/logo) · 09 hemat token
 templates/               templat AGENTS.md/KONTRAK/STATUS/.env/systemd/Dockerfile/compose
+templates/blade/         snippet siap salin: icon, theme-menu, brand, sidebar
 bin/                     script lokal + server (new-app, serve, test, deploy, backup, ports, ...)
 bin/lib.sh               konfigurasi bersama (server.env + rahasia)
 bin/lib-local.sh         helper lokal (Podman/PHP native, registry lokal)

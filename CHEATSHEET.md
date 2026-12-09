@@ -112,6 +112,18 @@ gunzip -c /home/exam/backups/app-YYYYmmdd-HHMM.sql.gz | \
   ssh debian6 "podman exec -i app-db mysql -uapp -ppass app"
 ```
 
+Pasca-deploy (wajib berurutan):
+
+```bash
+./bin/test.sh app --server          # perlu pdo_sqlite di PHP server
+# cek jumlah data produksi tidak berubah setelah tes, lalu:
+ssh debian6 'cd /home/exam/app && composer install --no-dev \
+  --optimize-autoloader && php artisan optimize:clear && \
+  systemctl --user restart app-web'
+ssh debian6 'ls -l /home/exam/app/public/storage'   # symlink harus ke /home/exam/app/...
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<web>/login
+```
+
 ## Laravel (lokal)
 
 ```bash
