@@ -1,17 +1,51 @@
 ---
 name: laravel-webapp
 description: >
-  Panduan membuat, melanjutkan, menguji, dan men-deploy aplikasi web Laravel.
-  Pengembangan dilakukan di laptop (localhost, folder ~/Work) lebih dulu memakai
-  podman/PHP 8.4 + SQLite tanpa perlu memasang PHP native; server Debian
-  (SSH debian6, user exam, podman rootless, MySQL 8) dipakai untuk deploy setelah
-  aplikasi stabil. Gunakan untuk aplikasi/sekolah/sistem informasi baru, fitur
-  baru, bug, migrasi/model/controller/Blade, autentikasi dan role, import/export
-  Excel, cetak PDF, deploy, backup, atau alokasi port. Termasuk fitur lanjutan
-  pasca-rilis: tema warna, sidebar/drawer, grafik laporan, upload logo, dan
-  aksi massal sekali klik. Wajib dipakai untuk
-  pekerjaan Laravel yang menyentuh laptop ini, server debian6, dan referensi
-  sikoku6/pembiasaan/sias6.
+  Aplikasi Laravel (PHP 8.4 + podman + SQLite lokal, MySQL 8 di server Debian).
+  Buat aplikasi dulu di laptop, baru deploy ke server setelah stabil.
+
+  Fitur utama: auth/role, migrasi, Blade, Excel/PDF, import/export, port alokasi,
+  backup, dan fitur lanjutan: tema warna, sidebar/drawer, grafik laporan,
+  aksi massal sekali klik.
+
+  Cocok untuk: aplikasi sekolah, sistem informasi, kokurikuler, dan proyek Laravel
+  umum yang butuh lokasi laptop dulu sebelum deploy.
+  Wajib dipakai untuk pekerjaan Laravel yang menyentuh laptop ini, server debian6,
+  dan referensi sikoku6/pembiasaan/sias6.
+---
+
+## Pemasangan Cepat (Quick Start)
+
+1. Pastikan sudah terinstall: `podman`, `node` (via `mise` atau nvm)
+2. Jalankan: `./install.sh` (akan membuat symlink dan cek koneksi server)
+3. Buat aplikasi baru: `./bin/new-app.sh --name nama-aplikasi`
+4. Jalankan server: `./bin/serve.sh nama-aplikasi`
+5. Tes aplikasi: `./bin/test.sh nama-aplikasi`
+
+Lebih lengkap: lihat bagian **Alur kerja standar** di bawah.
+
+## Kapan skill ini dipakai
+
+- "Buatkan aplikasi ..." / "buat sistem informasi ..." / "bikin web untuk ..."
+- Menambah fitur, memperbaiki bug, atau merapikan aplikasi Laravel.
+- Butuh migrasi, model, controller, Blade, policy, role, Excel, PDF, cetak.
+- Butuh menjalankan aplikasi di laptop, deploy, backup, atau memilih port.
+- Menambah tema warna, sidebar/drawer, ikon, logo, grafik laporan, rekap
+  per entitas, atau aksi massal sekali klik (prompt: `prompts/PER-FITUR.md`).
+
+## Cara memasang (Installation)
+
+```bash
+# 1. Clone atau pull repo ini ke ~/Work/skill-agent-laravel
+# 2. Atur koneksi SSH ke server debian6 di config/server.env
+# 3. Jalankan install.sh untuk symlink dan cek koneksi:
+./install.sh
+# 4. Pastikan port registry terisi:
+cat config/ports.local.tsv
+# 5. Buat aplikasi pertama:
+./bin/new-app.sh --name nama-awal
+```
+
 ---
 
 # Skill: Laravel Web App (Lokal dulu, Server kemudian)
