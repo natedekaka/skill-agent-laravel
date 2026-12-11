@@ -1,22 +1,42 @@
 # Skill Agent Laravel (`laravel-webapp`)
 
-Skill untuk agent AI (OpenCode, Claude Code, Codex, dan harness sejenis) agar
-bisa membuat, menguji, dan men-deploy aplikasi web **Laravel 13 + Blade**
-dengan alur yang konsisten:
+Aplikasi Laravel (PHP 8.4 + podman + SQLite lokal, MySQL 8 di server Debian).
+Buat aplikasi dulu di laptop, baru deploy ke server setelah stabil.
 
-**kontrak dulu → bangun & uji di laptop → deploy ke server → operasikan**
+**Alur kerja:** kontrak dulu → bangun & uji di laptop → deploy ke server → operasikan
 
-- Pengembangan di laptop memakai **Podman + PHP 8.4** (tanpa memasang PHP
-  native) dan SQLite di `http://127.0.0.1:9341+`.
-- Deploy (opsional) ke server Linux memakai pola terbukti: MySQL 8
-  (Podman rootless), phpMyAdmin, dan systemd user — satu aplikasi = satu
-  folder = satu blok port, mulai `9341`.
-- Setiap fase diakhiri `php artisan test` hijau, `docs/STATUS.md` diperbarui,
-  dan kode di-commit.
+- **Laptop (default):** Podman + PHP 8.4 container + SQLite, `http://127.0.0.1:9341+`
+- **Server (opsional):** Debian, MySQL 8 podman, phpMyAdmin, systemd user
+- **Fase:** Setiap fase diakhiri `php artisan test` hijau, `docs/STATUS.md`
+  diperbarui, registry port update, dan kode di-commit
 
-Repo ini bersifat universal: bisa dipasang di laptop/PC mana pun. Konfigurasi
-mesin dan server Anda disimpan di file lokal yang **tidak masuk git**
-(`config/server.env`, registry port, dan file rahasia).
+Repo ini universal: dipasang di laptop/PC apa pun. Konfigurasi mesin & server
+disimpan di file lokal yang **tidak masuk git** (`config/server.env`, registry
+port, file rahasia).
+
+---
+
+## Pemasangan Cepat (Quick Start)
+
+```bash
+# 1. Clone/repo ini ke mana saja (konvensi: ~/Work/skill-agent-laravel)
+git clone https://github.com/natedekaka/skill-agent-laravel.git ~/Work/skill-agent-laravel
+cd ~/Work/skill-agent-laravel
+
+# 2. Jalankan installer (buat symlink, cek koneksi, siapkan config)
+./install.sh
+
+# 3. Buat aplikasi baru (akan otomatis jalankan server dev)
+./bin/new-app.sh --name nama-aplikasi
+
+# 4. Akses di browser
+open http://127.0.0.1:9343  # atau port yang ditampilkan
+
+# 5. Jalankan tes
+./bin/test.sh nama-aplikasi
+```
+
+Lebih lengkap: lihat **Alur kerja standar** di bawah.
 
 ---
 
@@ -28,23 +48,23 @@ mesin dan server Anda disimpan di file lokal yang **tidak masuk git**
 | `git` | untuk clone repo ini dan aplikasi yang dibuat |
 | Bash | sudah ada di Linux/macOS/WSL2 |
 | **Podman** *(disarankan)* | menjalankan PHP 8.4 + Composer tanpa memasang native: `podman --version` |
-| atau PHP ≥ 8.3 + Composer 2 native | ekstensi: `pdo_sqlite` (atau `pdo_mysql`), `mbstring`, `openssl`, `zip`, `gd`, `dom`, `xml`, `fileinfo`, `curl` |
+| atau PHP ≥ 8.3 + Composer 2 native | ekstensi: `pdo_sqlite` (atau `pdo_mysql`), `mbstring`, `openssl`, `zip`, `gd`, `dom`, `xml`, `fileinfo`, `curl`, `tokenizer` |
 | `ssh` + `rsync` | hanya bila akan deploy ke server |
 | Node.js | hanya bila aplikasi butuh build aset (opsional) |
 
-Tanpa Podman dan tanpa PHP native, perintah lokal akan berhenti dengan pesan
-jelas — pasang salah satu dulu.
+Tanpa Podman dan tanpa PHP native, perintah lokal akan berhenti dengan pesan jelas —
+pasang salah satu dulu.
 
 ---
 
 ## Instalasi
 
 ```bash
-# 1) Clone (folder boleh di mana saja; ~/Work hanya konvensi default)
+# 1. Clone (folder boleh di mana saja; ~/Work hanya konvensi default)
 git clone https://github.com/natedekaka/skill-agent-laravel.git ~/Work/skill-agent-laravel
 cd ~/Work/skill-agent-laravel
 
-# 2) Pasang
+# 2. Pasang
 ./install.sh
 ```
 
@@ -106,7 +126,7 @@ $EDITOR config/server.env                        # sesuaikan nilainya
 | `APPS_DIR` | folder induk aplikasi di server (home user server) | `/home/exam` |
 | `WEB_BASE_PORT` | awal blok port web/pma/db (3 port berurutan) | `9341` |
 
-Contoh cuplikan `~/.ssh/config`:
+### Contoh cuplikan `~/.ssh/config`:
 
 ```sshconfig
 Host serverku
@@ -122,7 +142,7 @@ PHP 8.4 CLI + Composer, Podman rootless, `systemd --user` dengan linger aktif,
 **jangan pernah commit file ini** (sudah masuk `.gitignore`).
 
 Isi `references/01-server-debian6.md` adalah contoh inventaris satu server
-nyata (placeholder) — jadikan templat untuk server Anda sendiri.
+nyata (placeholder) — jadi templat untuk server Anda sendiri.
 
 ---
 
@@ -154,7 +174,7 @@ dan `prompts/contoh-terisi-sikoku.md` (aplikasi yang sudah ada di server).
 ./bin/serve.sh <app>        # jalankan server dev
 ./bin/stop.sh <app>         # hentikan (--all untuk semua)
 ./bin/status.sh             # aplikasi lokal + HTTP (tambah --server di server)
-./bin/logs.sh <app> -f      # ikuti log
+./bin/logs.sh <app> -f      # ikui log
 ./bin/artisan.sh <app> migrate
 ./bin/artisan.sh <app> tinker
 ./bin/composer.sh <app> require <paket>
@@ -249,6 +269,8 @@ bin/lib-local.sh         helper lokal (Podman/PHP native, registry lokal)
 config/                  server.env.example, ports*.example (aslinya dibuat install.sh, tidak ter-commit)
 secrets/                 hanya *.example; file asli selalu di luar repo (~/.config/...)
 ```
+
+---
 
 ## Lisensi
 
